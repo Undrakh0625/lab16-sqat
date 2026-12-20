@@ -99,4 +99,20 @@ class TicketPricingTest {
     void finalPriceInvalidGroupThrows(int groupSize) {
         assertThrows(IllegalArgumentException.class, () -> tp.finalPrice(30, false, groupSize));
     }
+
+    @Test
+    @DisplayName("mutation: хүүхэд, амралтын өдөр, 10 хүн = 5100")
+    void childWeekendGroupExact() {
+        // 5000 -> +20% = 6000 -> -15% = 5100. price / 5 болон * 85 / 100 мөрийн
+        // арифметик мутантуудыг (/ -> *, + -> -) нэг дор барина.
+        assertEquals(5100, tp.finalPrice(12, true, 10));
+    }
+
+    @Test
+    @DisplayName("mutation: 65 настай ахмад, амралтын өдөр, 10 хүн = 4080")
+    void seniorBoundaryWeekendGroupExact() {
+        // age >= 65 нөхцөлийн зааг мутант (>= -> >) 65 настайг 10000 руу оруулбал
+        // 10200 гарч тест унана. 4000 -> 4800 -> 4080.
+        assertEquals(4080, tp.finalPrice(65, true, 10));
+    }
 }
